@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package shop.inventory.v1;
+
+import "common.proto";
+
+option java_package = "com.example.shop.proto.inventory.v1";
+option java_multiple_files = true;
+option java_outer_classname = "InventoryProto";
+
+message GetStockRequest {
+  string sku = 1;
+}
+
+message StockLevel {
+  string sku = 1;
+  int32 available_quantity = 2;
+}
+
+message ReserveRequest {
+  string sku = 1;
+  int32 quantity = 2;
+}
+
+message Reservation {
+  string reservation_id = 1;
+  string sku = 2;
+  int32 reserved_quantity = 3;
+  int32 remaining_quantity = 4;
+}
+
+message ReserveBatchRequest {
+  repeated shop.common.v1.LineQuantity lines = 1;
+}
+
+message ReserveBatchResponse {
+  // Une réservation par SKU distinct, après regroupement des quantités demandées.
+  repeated Reservation reservations = 1;
+}
+
+message RestockRequest {
+  string sku = 1;
+  int32 quantity = 2;
+}
+
+message RestockSummary {
+  // Nombre de messages reçus, même si plusieurs concernent le même SKU.
+  int64 line_count = 1;
+  int64 total_units = 2;
+  repeated StockLevel final_stock_levels = 3;
+}
+
+service InventoryService {
+  // Un SKU inconnu a une quantité disponible de zéro.
+  rpc GetStock(GetStockRequest) returns (StockLevel);
+
+  // INVALID_ARGUMENT si la demande est incohérente ; FAILED_PRECONDITION
+  // si le stock est insuffisant. La vérification et le décrément sont atomiques.
+  rpc Reserve(ReserveRequest) returns (Reservation);
+
+  // Réservation atomique de toutes les lignes d'une commande : tout ou rien.
+  // Les SKU répétés sont regroupés avant la vérification des stocks.
+  // Toute ligne invalide ou insuffisante doit laisser tous les stocks inchangés.
+  rpc ReserveBatch(ReserveBatchRequest) returns (ReserveBatchResponse);
+
+  rpc Restock(stream RestockRequest) returns (RestockSummary);
+}

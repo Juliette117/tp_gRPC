@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package shop.order.v1;
+
+import "common.proto";
+import "google/protobuf/timestamp.proto";
+
+option java_package = "com.example.shop.proto.order.v1";
+option java_multiple_files = true;
+option java_outer_classname = "OrderProto";
+
+message Customer {
+  string id = 1;
+  string name = 2;
+  string email = 3;
+}
+
+message CreateOrderRequest {
+  Customer customer = 1;
+  repeated shop.common.v1.LineQuantity lines = 2;
+}
+
+message GetOrderRequest {
+  string order_id = 1;
+}
+
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  ORDER_STATUS_CREATED = 1;
+}
+
+message OrderLine {
+  string sku = 1;
+  int32 quantity = 2;
+  string product_name = 3;
+  shop.common.v1.Money unit_price = 4;
+  shop.common.v1.Money line_total = 5;
+  string reservation_id = 6;
+}
+
+message Order {
+  string id = 1;
+  Customer customer = 2;
+  repeated OrderLine lines = 3;
+  shop.common.v1.Money total = 4;
+  OrderStatus status = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message OrderResult {
+  oneof result {
+    Order order = 1;
+    shop.common.v1.RpcError error = 2;
+  }
+}
+
+service OrderService {
+  // Valide les produits avant de réserver toutes les lignes avec ReserveBatch.
+  // Les erreurs des dépendances conservent leur statut et identifient la source.
+  rpc CreateOrder(CreateOrderRequest) returns (Order);
+
+  // NOT_FOUND si la commande n'existe pas.
+  rpc GetOrder(GetOrderRequest) returns (Order);
+
+  // Un résultat immédiat par requête, dans l'ordre de réception.
+  // L'échec d'une commande est transmis dans OrderResult.error et ne ferme pas le flux.
+  rpc BatchOrders(stream CreateOrderRequest) returns (stream OrderResult);
+}

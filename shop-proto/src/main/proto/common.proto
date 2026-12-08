@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package shop.common.v1;
+
+option java_package = "com.example.shop.proto.common.v1";
+option java_multiple_files = true;
+option java_outer_classname = "CommonProto";
+
+// Les montants sont exprimés en centimes, sans nombre à virgule flottante.
+message Money {
+  int64 amount_cents = 1;
+  string currency = 2;
+}
+
+// Le SKU doit être non vide et la quantité strictement positive.
+message LineQuantity {
+  string sku = 1;
+  int32 quantity = 2;
+}
+
+// Erreur métier d'un élément de flux : elle ne termine pas le flux gRPC.
+message RpcError {
+  // Valeur numérique du code de statut gRPC d'origine.
+  int32 code = 1;
+  string message = 2;
+  string source_service = 3;
+}

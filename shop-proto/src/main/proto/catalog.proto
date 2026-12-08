@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package shop.catalog.v1;
+
+import "common.proto";
+
+option java_package = "com.example.shop.proto.catalog.v1";
+option java_multiple_files = true;
+option java_outer_classname = "CatalogProto";
+
+enum Category {
+  CATEGORY_UNSPECIFIED = 0;
+  CATEGORY_BOOK = 1;
+  CATEGORY_ELECTRONICS = 2;
+  CATEGORY_CLOTHING = 3;
+}
+
+message Product {
+  string sku = 1;
+  string name = 2;
+  string description = 3;
+  Category category = 4;
+  shop.common.v1.Money price = 5;
+}
+
+message GetProductRequest {
+  string sku = 1;
+}
+
+message ListProductsRequest {
+  // Sans filtre, ou avec CATEGORY_UNSPECIFIED, toutes les catégories sont incluses.
+  optional Category category = 1;
+}
+
+service CatalogService {
+  // INVALID_ARGUMENT si le SKU est vide ; NOT_FOUND si le produit est inconnu.
+  rpc GetProduct(GetProductRequest) returns (Product);
+
+  rpc ListProducts(ListProductsRequest) returns (stream Product);
+}
