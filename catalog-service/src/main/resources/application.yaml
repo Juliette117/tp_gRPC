@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: catalog-service
+  grpc:
+    server:
+      port: 9091
+      reflection:
+        enabled: true
