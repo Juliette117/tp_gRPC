@@ -1,0 +1,13 @@
+# Résultats de compilation et code généré Maven
+target/
+
+# IntelliJ IDEA et Eclipse
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# Fichiers locaux
+.DS_Store
+*.log
